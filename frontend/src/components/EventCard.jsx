@@ -13,7 +13,7 @@ export default function EventCard({ event, onBook }) {
   }
 
   return (
-    <article className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
+    <article className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-md">
       <div>
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center rounded-full bg-stone-100 px-2.5 py-1 text-xs font-semibold text-stone-900">

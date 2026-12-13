@@ -20,7 +20,7 @@ export default function Navbar() {
     }`;
 
   return (
-    <header className="border-b border-stone-200 bg-white">
+    <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-white/90 backdrop-blur-sm">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex items-center gap-6">
           <Link to={isAdmin ? '/admin' : '/events'} className="flex items-center gap-2">
