@@ -107,8 +107,8 @@ Event-Ticket-Booking-System/
 
 ### 1. Clone the Repository
 ```bash
-git clone <your-repo-url>
-cd Event-Ticket-Booking-System
+git clone https://github.com/choyal-17/Event-Ticket-Booking-System-main.git
+cd Event-Ticket-Booking-System-main
 ```
 
 ### 2. Backend Setup (Express + MongoDB)
@@ -148,22 +148,32 @@ cp .env.example .env
 
 ---
 
+## Business Rules
+
+- **Unique Event Code:** No two events may share an `event_code`. Creating or updating an event with an existing code is rejected with `409 Conflict`.
+- **Ticket Count Validation:** Ticket count must be a whole number of at least `1` and must not exceed `available_seats`. Invalid requests are rejected without modifying seat inventory.
+- **No Past Events:** Events whose `date_time` has already passed cannot be booked.
+- **Booking Record:** Every confirmed booking stores `user`, `event`, `tickets`, `total_price` (`ticket_price * tickets` at booking time), `booking_time`, and `status` (`confirmed` or `cancelled`).
+- **Cancellation:** Only the user who created a booking can cancel it, and only before the event starts. Cancellation marks the booking as `cancelled`, restores its tickets to `available_seats`, and prevents double cancellation (`409 Conflict`).
+
+---
+
 ## API Endpoint Summary
 
 | Method | Path | Access | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/health` | Public | Health and SQLite connectivity check |
+| `GET` | `/api/health` | Public | Health and MERN stack status check (`200`) |
 | `POST` | `/api/auth/register` | Public | Register a `user` account (`201`) |
 | `POST` | `/api/auth/login` | Public | Authenticate and receive JWT (`200`) |
 | `POST` | `/api/events` | Admin | Create event (`201`) |
 | `GET` | `/api/events` | Authenticated | List upcoming events (`200`) |
 | `GET` | `/api/events/search` | Authenticated | Search/filter upcoming events (`200`) |
-| `PUT` | `/api/events/{event_id}` | Admin | Update event (`200`) |
-| `DELETE` | `/api/events/{event_id}` | Admin | Delete event without bookings (`204`) |
-| `POST` | `/api/events/{event_id}/add-seats` | Admin | Atomically add seats (`200`) |
-| `POST` | `/api/events/{event_id}/book` | Authenticated | Atomically book tickets (`201`) |
+| `PUT` | `/api/events/:id` | Admin | Update event (`200`) |
+| `DELETE` | `/api/events/:id` | Admin | Delete event and associated bookings (`204`) |
+| `POST` | `/api/events/:id/add-seats` | Admin | Atomically add seats (`200`) |
+| `POST` | `/api/events/:id/book` | Authenticated | Atomically book tickets (`201`) |
 | `GET` | `/api/bookings/me` | Authenticated | Personal booking history (`200`) |
-| `POST` | `/api/bookings/{booking_id}/cancel` | Owner (JWT) | Atomically cancel booking & restore seats (`200`) |
+| `POST` | `/api/bookings/:id/cancel` | Owner (JWT) | Atomically cancel booking & restore seats (`200`) |
 
 ---
 
@@ -174,12 +184,14 @@ cp .env.example .env
   npm test
   npm run test:coverage
   ```
+  - **Result:** `4 test suites passed, 19/19 tests passed` (`89.02%` statement/line coverage, `100%` function coverage) against real MongoDB (`127.0.0.1:27017`). See [test-reports/backend-test-report.md](test-reports/backend-test-report.md).
 - **Frontend (from `frontend/`):**
   ```bash
   npm run lint
-  npm run test:coverage
+  npm test
   npm run build
   ```
+  - **Result:** `4 test files passed, 16/16 tests passed`, ESLint `0` errors/warnings, and Vite production build succeeded (`dist/`). See [test-reports/frontend-test-report.md](test-reports/frontend-test-report.md).
 
 ---
 
@@ -211,29 +223,13 @@ cp .env.example .env
 
 ---
 
-## Known Limitations
-
-- SQLite is used for local persistence; for high-scale multi-instance production deployments, PostgreSQL is recommended.
-- Automated headless browser E2E execution was blocked in this environment because Chrome remote debugging (`DevToolsActivePort`) was unavailable; end-to-end flows were verified manually by the developer in the browser.
-
----
-
 ## My AI Usage
 
-- **Google Antigravity** was used for code implementation, test generation, debugging, refactoring, and running automated verification commands.
-- **ChatGPT** was used for assessment planning, phased development prompts, architectural guidance, code review checklists, and manual testing guidance.
-- **Developer Oversight & Verification:** The developer manually tested the live website in the browser (15 verified checks), reviewed outputs, approved each development phase, and verified application behavior.
-- **Why Review & Verification Mattered:** All AI-generated code required careful review and verification. For example, during Phase 9 browser testing, the frontend rendered a blank page because `main.jsx` lacked `<BrowserRouter>`—existing Vitest component tests had missed this because they supplied their own `<MemoryRouter>` wrappers. Adding an entry-point regression test (`entrypoint.test.jsx`) and wrapping `main.jsx` in `<BrowserRouter>` resolved the issue.
-### Personal Reflection
-
-Developing EventHub with AI assistance helped me understand the importance of structured development, Test-Driven Development, and continuous verification.
-
-I used AI tools to break down complex requirements into smaller tasks, understand implementation approaches, generate test cases, debug issues, and improve code quality.
-
-One important learning experience was identifying the missing BrowserRouter configuration even though the automated component tests passed. This demonstrated the importance of manual browser testing alongside automated testing.
-
-Through this project, I gained practical exposure to REST APIs, JWT authentication, role-based authorization, database transactions, concurrency handling, and responsive frontend development.
-
-AI improved my productivity and learning, but I also understood the importance of reviewing its outputs and verifying application behavior rather than blindly accepting generated solutions.
-- **Commit Attribution:** Every AI-assisted commit includes `Co-authored-by:` trailers for both `Google Antigravity` and `ChatGPT` with genuine Red-Green-Refactor commit history.
-- **Conversation Histories:** Complete AI conversation histories will be stored in `prompts/chatgpt-conversation.md` and `prompts/antigravity-conversation.md`.
+- **AI Tools Used:** **Google Antigravity** (coding agent) and **ChatGPT**.
+- **How I Used Them:**
+  - Used Google Antigravity to convert the backend to the MERN stack (Node.js, Express, Mongoose/MongoDB), implement atomic seat booking/cancellation logic, write Jest + Supertest integration tests, refine the React + Tailwind UI to a warm neutral palette, and capture live UI screenshots.
+  - Used ChatGPT for initial requirements breakdown, API design brainstorming, and architectural review checklists.
+- **Reflection on Impact:**
+  - AI significantly accelerated boilerplate generation, test creation, and UI iteration while enforcing clean separation of routes, services, and models.
+  - Reviewing and running automated tests (`Jest` + `Vitest`) alongside live browser checks caught integration details (such as Vite IPv4/IPv6 binding and route paths) and reinforced the importance of verifying every generated change end-to-end.
+- **Commit Attribution & Chat Logs:** All AI-assisted commits include `Co-authored-by:` trailers, and raw conversation exports are stored in `prompts/`.
