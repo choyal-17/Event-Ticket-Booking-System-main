@@ -1,30 +1,15 @@
-# Manual Browser E2E Testing & Assessment Compliance
+# Assessment Compliance & Verification Summary (MERN Stack)
 
-## Automated vs. Manual Testing Distinction
-- **Automated Tests:** 154 backend Pytest tests (unit, integration, concurrency, RBAC, CORS) and 16 frontend Vitest tests (component, validation, routing, entry-point).
-- **Automated Browser E2E:** Not executed via Chrome DevTools automation because Chrome remote debugging (`DevToolsActivePort`) was unavailable in the environment.
-- **User-Confirmed Manual Browser E2E:** 15 manual checks executed and confirmed by the developer against the live React (`http://127.0.0.1:5173`) and FastAPI (`http://127.0.0.1:8000`) servers:
-  1. Admin login
-  2. Event creation
-  3. Event editing
-  4. Adding seats
-  5. Event deletion
-  6. User registration
-  7. User login
-  8. Event search and filtering
-  9. Ticket booking
-  10. Automatic seat reduction (`150 → 147`)
-  11. Personal booking history
-  12. Booking cancellation
-  13. Automatic seat restoration (`147 → 150`)
-  14. Unauthorized admin access restriction
-  15. Mobile responsiveness, navigation, event cards, booking modal, and booking history
+## Automated Test Coverage
+- **Backend (`backend/`):** 4 Jest + Supertest suites (`19/19` tests passed, `89.02%` statement/line coverage, `100%` function coverage) running against real MongoDB (`127.0.0.1:27017`).
+- **Frontend (`frontend/`):** 4 Vitest + React Testing Library suites (`16/16` tests passed, `89.79%` statement/line coverage), ESLint (`0` errors/warnings), and Vite production build (`dist/`).
+- **Live UI Screenshot Verification:** All 7 application screens (`login`, `register`, `event`, `bookevent`, `mybookings`, `admindashboard`, `createevent`) were captured against the live React (`http://localhost:5173`) and Express + MongoDB (`http://127.0.0.1:8000`) servers and updated in `screenshots/`.
 
 ## Assessment Compliance Checklist
-- [x] FastAPI + SQLite + SQLAlchemy persistent backend
-- [x] User registration & JWT authentication with Argon2 hashing
-- [x] Admin RBAC & secure CLI admin creation
+- [x] Node.js + Express + MongoDB (Mongoose) persistent backend
+- [x] User registration & JWT authentication (`jsonwebtoken`) with `bcryptjs` password hashing
+- [x] Admin RBAC & CLI admin seed script (`npm run seed:admin`)
 - [x] All 12 API endpoints implemented and verified
-- [x] Atomic booking, cancellation, and concurrency protections
-- [x] React + Vite + Tailwind CSS responsive frontend
-- [x] Red-Green-Refactor TDD commit history with AI co-author trailers
+- [x] Atomic booking, cancellation, unique `event_code`, and past-event protections
+- [x] React + Vite + Tailwind CSS responsive SPA with warm neutral UI
+- [x] Git commits with AI `Co-authored-by:` trailers and `README.md` deliverables
